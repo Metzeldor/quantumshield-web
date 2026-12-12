@@ -47,19 +47,21 @@ function el(tag, texto, clase) {
 
 // ---------- Dibujo ----------
 
-// Cada sprite se dibuja una vez en un canvas pequeño y después solo se copia
-function prerender(nombre) {
+// Cada sprite se dibuja una vez en un canvas pequeño y después solo se copia.
+// Con espejo, se dibuja reflejado: los personajes miran a la derecha en sprites.js.
+function prerender(nombre, espejo = false) {
   const filas = SPRITES[nombre];
+  const ancho = filas[0].length;
   const c = document.createElement("canvas");
-  c.width = filas[0].length;
+  c.width = ancho;
   c.height = filas.length;
   const x = c.getContext("2d");
   filas.forEach((fila, j) => {
-    for (let i = 0; i < fila.length; i++) {
+    for (let i = 0; i < ancho; i++) {
       const ch = fila[i];
       if (ch === ".") continue;
       x.fillStyle = PALETA[ch];
-      x.fillRect(i, j, 1, 1);
+      x.fillRect(espejo ? ancho - 1 - i : i, j, 1, 1);
     }
   });
   return c;
@@ -83,19 +85,31 @@ function fondo() {
     x.fillStyle = i % 5 === 0 ? "#F2D43D" : "#C9CDE3";
     x.fillRect(Math.floor(azar() * W), Math.floor(azar() * (SUELO - 20)), 1, 1);
   }
-  // Luna
+  // Luna creciente con sombra y un cráter
   x.fillStyle = "#E6E8F2";
   x.fillRect(138, 8, 6, 6);
   x.fillRect(137, 9, 8, 4);
-  x.fillStyle = "#0E1130";
+  x.fillStyle = "#B9BDD6";
+  x.fillRect(138, 11, 1, 1);
+  x.fillRect(139, 12, 2, 1);
+  x.fillStyle = "#0B0D26";
   x.fillRect(141, 8, 3, 3);
-  // Suelo
+  x.fillRect(142, 11, 2, 1);
+  // Suelo de piedra: borde iluminado, juntas y piedras sueltas
   x.fillStyle = "#2A2F55";
   x.fillRect(0, SUELO, W, H - SUELO);
-  x.fillStyle = "#353B6B";
-  for (let i = 0; i < W; i += 8) x.fillRect(i + ((i / 8) % 2) * 4, SUELO + 3, 5, 1);
-  x.fillStyle = "#1E2244";
+  x.fillStyle = "#3D4478";
   x.fillRect(0, SUELO, W, 1);
+  x.fillStyle = "#1E2244";
+  x.fillRect(0, SUELO + 1, W, 1);
+  for (let i = 0; i < W; i += 8) {
+    const d = ((i / 8) % 2) * 4;
+    x.fillStyle = "#353B6B";
+    x.fillRect(i + d, SUELO + 4, 5, 1);
+    x.fillStyle = "#1E2244";
+    x.fillRect(i + d + 5, SUELO + 4, 1, 3);
+    x.fillRect(i + d + 1, SUELO + 10, 4, 1);
+  }
   return c;
 }
 
@@ -109,15 +123,19 @@ export function iniciar(raiz) {
   const narracion = raiz.querySelector("#anim-narracion");
 
   const img = {};
-  for (const nombre of Object.keys(SPRITES)) img[nombre] = prerender(nombre);
+  const reflejo = {};
+  for (const nombre of Object.keys(SPRITES)) {
+    img[nombre] = prerender(nombre);
+    reflejo[nombre] = prerender(nombre, true);
+  }
   const cielo = fondo();
 
   const estado = { paso: 0, p: 1, inicio: 0, raf: 0, datos: {} };
 
-  function dibujar(nombre, x, y, alfa = 1) {
+  function dibujar(nombre, x, y, alfa = 1, espejo = false) {
     if (alfa <= 0) return;
     ctx.globalAlpha = alfa;
-    ctx.drawImage(img[nombre], Math.round(x), Math.round(y));
+    ctx.drawImage((espejo ? reflejo : img)[nombre], Math.round(x), Math.round(y));
     ctx.globalAlpha = 1;
   }
 
@@ -146,14 +164,14 @@ export function iniciar(raiz) {
 
     ctx.drawImage(cielo, 0, 0);
 
-    // Personajes
-    dibujar("kyber", 14, SUELO - 15 + vaiven);
-    dibujar("dilithium", 132, SUELO - 15 - vaiven);
+    // Personajes: miden 16 × 20; Dilithium se refleja para mirar al centro
+    dibujar("kyber", 14, SUELO - 20 + vaiven);
+    dibujar("dilithium", 130, SUELO - 20 - vaiven, 1, true);
 
     // Llaves de Kyber (desde el paso 1)
     if (s >= 1) {
       const aparece = s === 1 ? tramo(p, 0, 0.7) : 1;
-      const yLlave = mezcla(SUELO - 22, SUELO - 34, aparece);
+      const yLlave = mezcla(SUELO - 26, SUELO - 40, aparece);
       // Paso 2: la llave pública va al cofre, lo cierra y vuelve
       let xPub = 4;
       let yPub = yLlave;
@@ -174,8 +192,8 @@ export function iniciar(raiz) {
       }
       dibujar("llaveSecreta", xSec, ySec, aparece);
       if (s === 1 && animando) {
-        destello(8, SUELO - 38, ahora);
-        destello(30, SUELO - 37, ahora + 200);
+        destello(8, SUELO - 44, ahora);
+        destello(30, SUELO - 43, ahora + 200);
       }
     }
 
@@ -192,7 +210,7 @@ export function iniciar(raiz) {
     if (s === 2 && p < 0.7) {
       const sale = tramo(p, 0, 0.15);
       const baja = tramo(p, 0.2, 0.6);
-      dibujar("gema", mezcla(30, 63, baja), mezcla(SUELO - 44, yCuerpo - 2, baja), sale);
+      dibujar("gema", mezcla(28, 63, baja), mezcla(SUELO - 22, yCuerpo - 2, baja), sale);
     }
     if (s === 5 && p > 0.6) {
       const sube = tramo(p, 0.6, 1);
@@ -241,8 +259,8 @@ export function iniciar(raiz) {
         xV = mezcla(mezcla(mezcla(166, 108, entra), 64, alCofre), 94, regresa);
         yV = mezcla(mezcla(mezcla(-14, 18, entra), 30, alCofre), 16, regresa);
         // Chispas sobre el pergamino y rayo contra el cofre, que rebota
-        if (p > 0.3 && p < 0.5) rayo(xV + 7, yV + 12, 117, SUELO - 24, ahora);
-        if (p > 0.75 && p < 0.9) rayo(xV + 7, yV + 12, xCofre + 8, yCuerpo - 3, ahora);
+        if (p > 0.3 && p < 0.5) rayo(xV + 8, yV + 12, 117, SUELO - 24, ahora);
+        if (p > 0.75 && p < 0.9) rayo(xV + 8, yV + 12, xCofre + 8, yCuerpo - 3, ahora);
       } else {
         alfa = 1 - tramo(p, 0, 0.35);
         xV = mezcla(94, 170, tramo(p, 0, 0.35));
@@ -252,8 +270,8 @@ export function iniciar(raiz) {
         // Parpadeo «cuántico» alrededor del villano
         ctx.fillStyle = PALETA.e;
         const f = Math.floor(ahora / 90);
-        ctx.fillRect(xV + ((f * 5) % 14), yV - 2, 1, 1);
-        ctx.fillRect(xV + ((f * 3 + 7) % 14), yV + 13, 1, 1);
+        ctx.fillRect(xV + ((f * 5) % 16), yV - 2, 1, 1);
+        ctx.fillRect(xV + ((f * 3 + 7) % 16), yV + 17, 1, 1);
       }
     }
   }
