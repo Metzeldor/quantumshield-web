@@ -48,7 +48,7 @@ Las computadoras cuánticas capaces de romper el cifrado actual todavía no exis
 
 ## Dónde se usa ya
 
-Los navegadores principales ya combinan ML-KEM con el método clásico de curvas elípticas al abrir conexiones seguras. La combinación (llamada *híbrida*) protege aunque uno de los dos métodos fallara algún día.
+ML-KEM ya se está incorporando a las conexiones seguras de internet. Lo habitual es combinarlo con el método clásico de curvas elípticas: esa combinación (llamada *híbrida*) protege aunque uno de los dos métodos fallara algún día.
 
 ## Qué no hace ML-KEM
 
