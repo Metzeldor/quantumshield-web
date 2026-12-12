@@ -250,6 +250,23 @@
         </div>
       </div>
     </section>
+
+    <section class="plate plate--cuarzo" id="animacion" aria-labelledby="anim-titulo">
+      <div class="reveal">
+        <h2 id="anim-titulo">Animación interactiva</h2>
+        <p>Una escena opcional en píxeles: Kyber, que representa a ML-KEM, esconde un secreto en un cofre, y Dilithium, que representa a ML-DSA, sella un mensaje. Un villano cuántico intenta abrir el cofre y falsificar el sello. Cada paso ejecuta los mismos algoritmos que las demos.</p>
+        <button type="button" class="button button--secondary" id="anim-open" aria-expanded="false" aria-controls="anim-escena">Animación interactiva</button>
+        <p class="anim__carga" id="anim-carga" role="status"></p>
+        <div class="anim" id="anim-escena" hidden>
+          <canvas class="anim__canvas" id="anim-canvas" width="160" height="90" role="img" aria-label="Escena pixelada de la animación interactiva."></canvas>
+          <p class="anim__paso" id="anim-paso"></p>
+          <div class="anim__narracion" id="anim-narracion" aria-live="polite"></div>
+          <div class="button-row">
+            <button type="button" class="button button--primary" id="anim-next">Siguiente paso</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="plate plate--lapis footer">
@@ -269,5 +286,6 @@
   <script type="module" src="js/main.js"></script>
   <script type="module" src="js/demo-kem.js"></script>
   <script type="module" src="js/demo-dsa.js"></script>
+  <script type="module" src="js/animacion.js"></script>
 </body>
 </html>

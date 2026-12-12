@@ -837,6 +837,36 @@ canvas.bytes {
   outline: 2px solid var(--b-diff-outline);
 }
 
+/* ---------- Animación interactiva ---------- */
+.anim__carga:empty { display: none; }
+.anim__carga { color: var(--ink-soft); margin: 1rem 0 0; }
+.anim { margin-top: 1.75rem; max-width: 48rem; }
+/* El canvas mide 160 × 90 píxeles y se amplía sin suavizar, para que se vean los píxeles */
+.anim__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 2px solid var(--ink-soft);
+  border-radius: 8px;
+  background: #0B0D26;
+}
+.anim__paso {
+  font-weight: 700;
+  margin: 1.25rem 0 0.5rem;
+}
+.anim__narracion { min-height: 7.5em; }
+.anim__narracion p { margin: 0 0 0.75em; }
+.anim__bytes {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.anim__msg { font-family: var(--font-demo); font-style: italic; }
+.anim .button-row { margin-top: 0.5rem; }
+
 /* ---------- Botón de tema ---------- */
 .theme-toggle {
   position: fixed;
