@@ -148,6 +148,11 @@
   --shadow-deep: rgba(5, 10, 40, 0.6);
   --shadow-tilt: rgba(5, 10, 40, 0.75);
 
+  --toggle-bg: var(--cuarzo);
+  --toggle-ink: var(--lapis);
+  --toggle-line: var(--lapis);
+  color-scheme: light;
+
   /* Grises neutros, sin tinte, para claves, cápsulas y firmas */
   --neutro-claro: #E6E6E6;    /* bytes sobre lapislázuli: 10:1 */
   --neutro-oscuro: #3B3B3B;   /* bytes sobre cuarzo */
@@ -168,6 +173,73 @@
 
   --measure: 65ch;
   --gutter: clamp(1.25rem, 5vw, 4rem);
+}
+
+/* ===== Modo oscuro: paleta «Obsidiana y azufre» =====
+   Solo cambia variables. Las dos clases de lámina pasan a oscuras, con dos profundidades:
+   obsidiana #121530 (láminas «a») y obsidiana clara #1A1E3D (láminas «b»).
+   Todo el texto cumple AAA (7:1 o más). */
+:root[data-theme="dark"] {
+  --obsidiana: #121530;
+  --obsidiana-clara: #1A1E3D;
+  --niebla: #B8BEDD;          /* texto secundario: 9,7 y 8,8 */
+
+  --page-bg: var(--obsidiana);
+  --theme-color: #121530;
+  color-scheme: dark;
+
+  --a-bg: var(--obsidiana);
+  --a-ink: var(--cuarzo);
+  --a-ink-soft: var(--niebla);
+  --a-btn2-depth: rgba(184, 190, 221, 0.35);
+  --a-btn2-depth-hover: rgba(184, 190, 221, 0.45);
+  --a-card-fill: #1E213A;     /* obsidiana + 5 % de blanco */
+  --a-card-line: rgba(184, 190, 221, 0.30);
+  --a-card-shadow: rgba(0, 0, 0, 0.7);
+  --a-dot: rgba(184, 190, 221, 0.24);
+
+  --b-bg: var(--obsidiana-clara);
+  --b-ink: var(--cuarzo);
+  --b-ink-soft: var(--niebla);
+  --b-focus: var(--azufre);
+  --b-mark: var(--azufre);
+  --b-link-hover: var(--azufre);
+  --b-btn2-ink: var(--cuarzo);
+  --b-btn2-hover: rgba(238, 240, 246, 0.12);
+  --b-btn2-depth: rgba(184, 190, 221, 0.35);
+  --b-btn2-depth-hover: rgba(184, 190, 221, 0.45);
+  --b-bytes-ink: var(--neutro-claro);
+  --b-bytes-line: var(--neutro-linea);
+  --b-card-fill: #252947;     /* obsidiana clara + 5 % de blanco */
+  --b-card-line: rgba(184, 190, 221, 0.30);
+  --b-card-glow-rgb: 255, 255, 255;
+  --b-card-glow: 0.14;
+  --b-card-tilt-ink: #FFFFFF;
+  --b-card-shadow: rgba(0, 0, 0, 0.6);
+  --b-dot: rgba(184, 190, 221, 0.22);
+  --b-chain: rgba(238, 240, 246, 0.85);
+  --b-chain-broken: var(--cinabrio-claro);
+  --b-neu-dark: #0F1229;
+  --b-neu-light: #282D55;
+  --b-neu-well-dark: #12152F;
+  --b-neu-well-light: #262B4F;
+  --b-figure: var(--niebla);
+  --b-figure-strong: var(--azufre);
+  --b-field-bg: #10132B;
+  --b-field-ink: var(--cuarzo);
+  --b-field-line: var(--niebla);
+  --b-diff-outline: var(--cuarzo);
+
+  --accent-ink: var(--obsidiana);
+  --ok-ink: var(--obsidiana);
+  --fail-ink: var(--obsidiana);
+  --diff-ink: var(--obsidiana);
+  --shadow-deep: rgba(0, 0, 0, 0.6);
+  --shadow-tilt: rgba(0, 0, 0, 0.7);
+
+  --toggle-bg: var(--obsidiana);
+  --toggle-ink: var(--cuarzo);
+  --toggle-line: var(--niebla);
 }
 
 @media (min-width: 48rem) {

@@ -11,6 +11,17 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
   <script>
+    // Tema antes de pintar, para que no parpadee: la elección guardada manda;
+    // si no hay, se respeta prefers-color-scheme, y el oscuro es el predeterminado.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("qs-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "dark" ? "#121530" : "#1E2B7A");
+    })();
+  </script>
+  <script>
     // Prepara la aparición al hacer scroll antes de pintar, para que no parpadee.
     // Si js/main.js no llega a cargar, a los 2,5 s se muestra todo.
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
