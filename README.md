@@ -66,6 +66,7 @@ quantumshield-web/
 │   ├── styles.css      Estilos, movimiento e interacción
 │   └── fonts/          Fuentes locales (licencia OFL)
 ├── js/
+│   ├── theme.js        Botón para alternar modo oscuro y diurno
 │   ├── lattice.js      Red de puntos de fondo (canvas)
 │   ├── main.js         Aparición al hacer scroll y tarjetas 3D
 │   ├── demo-kem.js     Demo de intercambio de clave (ML-KEM-768)
@@ -75,6 +76,12 @@ quantumshield-web/
 ├── docs/               Explicaciones para público no técnico
 └── README.md
 ```
+
+## Modo oscuro y diurno
+
+- El modo oscuro es el predeterminado. Si el sistema pide modo claro (`prefers-color-scheme: light`), la página abre en modo diurno.
+- El botón de arriba a la derecha alterna entre los dos y guarda la elección en el navegador (`localStorage`). Si el navegador no permite guardarla, el cambio vale solo para esa visita.
+- Todos los colores están en variables CSS en `:root`; cambiar de tema solo cambia esas variables. El texto cumple contraste AAA (7:1 o más) en los dos modos.
 
 ## Movimiento y accesibilidad
 
