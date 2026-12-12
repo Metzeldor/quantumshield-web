@@ -14,11 +14,18 @@
   const mqDesktop = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 64rem)");
   const mqSmall = window.matchMedia("(max-width: 47.99rem)");
 
-  const INK = {
-    dark: { dot: "rgba(201, 205, 227, 0.30)", line: "rgba(238, 240, 246, 0.85)", broken: "#FFB3A9" },
-    light: { dot: "rgba(30, 43, 122, 0.17)", line: "rgba(30, 43, 122, 0.80)", broken: "#8F271F" },
-  };
-  const AZUFRE = "#F2D43D";
+  // Colores tomados de las variables CSS del tema (:root), para que el cambio de tema
+  // también cambie la red. Se vuelven a leer al recibir «qs:theme».
+  const INK = { dark: {}, light: {} };
+  let AZUFRE = "";
+  function readInk() {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (name) => cs.getPropertyValue(name).trim();
+    INK.dark = { dot: v("--a-dot"), line: v("--a-chain"), broken: v("--a-chain-broken") };
+    INK.light = { dot: v("--b-dot"), line: v("--b-chain"), broken: v("--b-chain-broken") };
+    AZUFRE = v("--noise");
+  }
+  readInk();
 
   // Física
   const K = 0.055;        // fuerza del resorte hacia su lugar
@@ -375,6 +382,9 @@
     if (chain.state !== "off") pickChain();
     kick();
   });
+
+  // Cambio de tema: se releen los colores y se redibuja una vez
+  window.addEventListener("qs:theme", () => { readInk(); kick(); });
 
   window.addEventListener("qs:signature", (e) => {
     if (!mqDesktop.matches) return;
