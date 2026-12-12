@@ -45,6 +45,15 @@ const sig = ml_dsa65.sign(msg, keys.secretKey);
 const ok = ml_dsa65.verify(sig, msg, keys.publicKey);
 ```
 
+## Documentación
+
+Explicaciones en lenguaje claro, en la carpeta [`docs/`](docs/):
+
+- [`ml-kem.md`](docs/ml-kem.md): qué es ML-KEM, cómo acuerda un secreto y por qué resiste a las computadoras cuánticas.
+- [`ml-dsa.md`](docs/ml-dsa.md): qué es ML-DSA, qué garantiza una firma y por qué cambiar una letra la invalida.
+- [`demos.md`](docs/demos.md): qué hace cada botón de las demos y qué función de la librería llama.
+- [`librerias.md`](docs/librerias.md): qué librerías se usan, en qué versión, de dónde salieron y cómo se comprobó su integridad.
+
 ## Abrirlo localmente
 
 La página usa módulos de JavaScript (`type="module"`). Los navegadores no los cargan si abres `index.html` con doble clic (`file://`), así que hay que servir la carpeta con un servidor local cualquiera:
