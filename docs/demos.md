@@ -49,9 +49,24 @@ La red que reacciona al cursor es decoración: no forma parte de la criptografí
 
 En el celular, o con la opción del sistema "reducir movimiento" activada, las demos funcionan exactamente igual, sin modificar la red.
 
+## La animación interactiva
+
+Es una escena opcional al final de la página. Su código solo se descarga al pulsar el botón **Animación interactiva**. Los personajes son de este proyecto y están dibujados con código, píxel a píxel. Cada vez que pulsas **Siguiente paso**, se ejecuta de verdad la parte de la librería que corresponde:
+
+| Paso | Qué se ve | Qué se ejecuta |
+|---|---|---|
+| 1 | Kyber recibe una llave dorada y una plateada | `ml_kem768.keygen()`: clave pública de 1184 bytes y secreta de 2400 |
+| 2 | Una gema baja al cofre y la llave dorada lo cierra | `ml_kem768.encapsulate(clavePública)`: secreto de 32 bytes y cápsula de 1088 |
+| 3 | Dilithium sella un pergamino | `ml_dsa65.keygen()`, `ml_dsa65.sign(…)` y `ml_dsa65.verify(…)`: firma de 3309 bytes, válida |
+| 4 | El villano cambia una letra y el sello se rompe; su rayo no abre el cofre | `ml_dsa65.verify(…)` con el mensaje alterado: no válida. `ml_kem768.decapsulate(…)` con la clave secreta del villano: secreto distinto |
+| 5 | La llave plateada abre el cofre y la gema sube | `ml_kem768.decapsulate(cápsula, claveSecreta)`: el secreto coincide |
+
+En internet, quien encapsula es la otra parte de la conexión. En la escena, Kyber hace los dos papeles para que la historia quepa en una pantalla.
+
 ## Dónde está el código
 
 - `js/demo-kem.js`: demo de ML-KEM
 - `js/demo-dsa.js`: demo de ML-DSA
 - `js/bytes.js`: cómo se dibujan los bytes y se comparan los secretos
+- `js/animacion.js` y `js/escena/`: la animación interactiva
 - `js/vendor/`: copia local de la librería, con su licencia

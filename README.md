@@ -9,6 +9,7 @@ Página web estática que explica, en lenguaje claro, los dos nuevos estándares
 
 1. **Intercambio de clave (ML-KEM-768).** El visitante genera un par de claves. Después ve cómo la otra parte encapsula un secreto con la clave pública y cómo ambos lados terminan con el mismo secreto compartido.
 2. **Firma digital (ML-DSA-65).** El visitante escribe un mensaje, lo firma y verifica la firma. Luego cambia una sola letra del mensaje y comprueba que la firma ya no es válida.
+3. **Animación interactiva (opcional).** Una escena en píxeles, paso a paso: Kyber (ML-KEM) esconde un secreto en un cofre, Dilithium (ML-DSA) sella un mensaje y un villano cuántico intenta abrir el cofre y falsificar el sello. Cada paso ejecuta la misma librería que las demos. Su código solo se descarga al pulsar el botón «Animación interactiva».
 
 Toda la criptografía se ejecuta en el navegador. No se envía nada a ningún servidor, y una vez cargada, la página funciona sin conexión.
 
@@ -81,6 +82,8 @@ quantumshield-web/
 │   ├── demo-kem.js     Demo de intercambio de clave (ML-KEM-768)
 │   ├── demo-dsa.js     Demo de firma digital (ML-DSA-65)
 │   ├── bytes.js        Cómo se muestran claves, cápsulas y firmas
+│   ├── animacion.js    Botón que carga la animación interactiva
+│   ├── escena/         Animación interactiva: sprites y escena (se carga al pulsar el botón)
 │   └── vendor/         Copia local de @noble/post-quantum y @noble/hashes
 ├── docs/               Explicaciones para público no técnico
 └── README.md
@@ -97,6 +100,7 @@ quantumshield-web/
 - La red de fondo reacciona al mouse y al tacto, y se detiene cuando no hay nada que mover o la pestaña no está visible.
 - En escritorio, las demos modifican la red: generar claves la reacomoda y cambiar una letra del mensaje firmado rompe un tramo de líneas. En el celular las demos funcionan igual, sin modificar la red.
 - Con la opción del sistema «reducir movimiento» activada, la página queda estática y todo el contenido es visible desde el principio.
+- La animación interactiva solo se mueve durante la transición de cada paso, y solo cuando se pulsa «Siguiente paso». Con «reducir movimiento», cada paso se dibuja directamente en su estado final.
 
 ## Enlaces oficiales
 
