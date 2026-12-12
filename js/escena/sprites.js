@@ -3,6 +3,7 @@
 // Todos son originales de este proyecto.
 // - Cada material tiene tres tonos: sombra (mayúscula o letra aparte), base y luz.
 // - Los personajes miran a la derecha; la escena los refleja cuando hace falta.
+// - Los cuadros de un mismo personaje comparten tamaño, para no desplazarse al cambiar.
 
 export const PALETA = {
   k: "#1A1433", // contorno: índigo muy oscuro en lugar de negro
@@ -76,6 +77,73 @@ export const SPRITES = {
     "..kBBBBBBBBBBk..",
     "...kkk....kkk...",
   ],
+  // Caminar: pie adelantado, pies juntos y pie atrasado
+  kyberPaso1: [
+    "......kkkk......",
+    ".....kcbbbk.....",
+    "....kcbbbbBk....",
+    "...kcbbbbbbBk...",
+    "...kbBBBBBBbk...",
+    "...kbBsuuusbk...",
+    "...kbBskskubk...",
+    "...kbBssssubk...",
+    "...kcbBtttbBk...",
+    "...kcbbyybbBk...",
+    "..kcbbbyybbbBk..",
+    ".kcbbbyYYybbbBk.",
+    ".kcbkbbyybbkbBk.",
+    ".kukcbbbbbbBkuk.",
+    "..kkcbbbbbbBkk..",
+    "...kcbbbbbbBk...",
+    "..kcbbbbbbbbBk..",
+    "..kcbbbbbbbbbBk.",
+    "..kBBBBBBBBBBBk.",
+    "..kkk......kkk..",
+  ],
+  kyberPaso2: [
+    "................",
+    "......kkkk......",
+    ".....kcbbbk.....",
+    "....kcbbbbBk....",
+    "...kcbbbbbbBk...",
+    "...kbBBBBBBbk...",
+    "...kbBsuuusbk...",
+    "...kbBskskubk...",
+    "...kbBssssubk...",
+    "...kcbBtttbBk...",
+    "...kcbbyybbBk...",
+    "..kcbbbyybbbBk..",
+    ".kcbbbyYYybbbBk.",
+    ".kcbkbbyybbkbBk.",
+    ".kukcbbbbbbBkuk.",
+    "..kkcbbbbbbBkk..",
+    "..kcbbbbbbbbBk..",
+    "..kcbbbbbbbbBk..",
+    "..kBBBBBBBBBBk..",
+    ".....kkkkkk.....",
+  ],
+  kyberPaso3: [
+    "......kkkk......",
+    ".....kcbbbk.....",
+    "....kcbbbbBk....",
+    "...kcbbbbbbBk...",
+    "...kbBBBBBBbk...",
+    "...kbBsuuusbk...",
+    "...kbBskskubk...",
+    "...kbBssssubk...",
+    "...kcbBtttbBk...",
+    "...kcbbyybbBk...",
+    "..kcbbbyybbbBk..",
+    ".kcbbbyYYybbbBk.",
+    ".kcbkbbyybbkbBk.",
+    ".kukcbbbbbbBkuk.",
+    "..kkcbbbbbbBkk..",
+    "...kcbbbbbbBk...",
+    "..kcbbbbbbbbBk..",
+    ".kcbbbbbbbbbBk..",
+    ".kBBBBBBBBBBBk..",
+    ".kkk......kkk...",
+  ],
 
   // ---------- Dilithium: 16 × 20, gorro con diadema y barba blanca ----------
   dilithium: [
@@ -102,6 +170,7 @@ export const SPRITES = {
   ],
 
   // ---------- Villano cuántico: 16 × 16, fantasma encapuchado ----------
+  // Flotar: la cola ondula entre dos cuadros
   villano: [
     ".....kkkkkk.....",
     "....kqqqqqpk....",
@@ -119,6 +188,24 @@ export const SPRITES = {
     "...kpqppppqpPk..",
     "...kPk.kPk.kPk..",
     "....k...k...k...",
+  ],
+  villanoFlota2: [
+    ".....kkkkkk.....",
+    "....kqqqqqpk....",
+    "...kqqppppppPk..",
+    "..kqpPPPPPPPpPk.",
+    "..kqPkkPPPkkPpk.",
+    "..kqPeEPPPeEPpk.",
+    "..kqPPPPPPPPPpk.",
+    "..kqpPPkkkPPppk.",
+    ".kqqpppPPPpppPpk",
+    ".kqppppppppppPk.",
+    "kqkpppppppppPkqk",
+    "...kpppppppPPk..",
+    "...kppppppppPk..",
+    "...kpqppppqpPPk.",
+    "....kPk.kPk.kPk.",
+    ".....k...k...k..",
   ],
 
   // ---------- Objetos ----------

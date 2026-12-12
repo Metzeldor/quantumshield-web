@@ -17,7 +17,11 @@ const MENSAJE = "El secreto es para Kyber.";
 const POS_CAMBIO = MENSAJE.lastIndexOf("b");
 const ALTERADO = MENSAJE.slice(0, POS_CAMBIO) + "d" + MENSAJE.slice(POS_CAMBIO + 1);
 
-const DURACION = [0, 900, 1600, 1400, 1800, 1600];
+const DURACION = [0, 900, 1600, 1400, 1800, 2600];
+// Cuadros de caminar y de flotar: el cuadro cambia cada CUADRO_MS milisegundos
+const CUADRO_MS = 110;
+const CAMINAR = ["kyberPaso1", "kyberPaso2", "kyberPaso3", "kyberPaso2"];
+const FLOTAR = ["villano", "villanoFlota2"];
 
 const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 const enc = new TextEncoder();
@@ -35,7 +39,10 @@ function distintos(a, b) {
 
 const facil = (t) => 1 - (1 - t) ** 3;
 // Progreso de un tramo [a, b] dentro de la transición, de 0 a 1
-const tramo = (p, a, b) => facil(Math.min(1, Math.max(0, (p - a) / (b - a))));
+const lineal = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+const tramo = (p, a, b) => facil(lineal(p, a, b));
+// Cuadro de un ciclo según el tiempo
+const ciclo = (cuadros, ahora, ms = CUADRO_MS) => cuadros[Math.floor(ahora / ms) % cuadros.length];
 const mezcla = (a, b, t) => Math.round(a + (b - a) * t);
 
 function el(tag, texto, clase) {
@@ -164,11 +171,27 @@ export function iniciar(raiz) {
 
     ctx.drawImage(cielo, 0, 0);
 
+    // Kyber: en el paso 5 camina hasta el cofre y vuelve, de espaldas al cofre
+    let xKyber = 14;
+    let kyber = "kyber";
+    let kyberEspejo = false;
+    let yKyber = SUELO - 20 + vaiven;
+    if (s === 5 && animando && (p < 0.2 || p > 0.78)) {
+      const vuelve = p > 0.78;
+      xKyber = vuelve ? mezcla(36, 14, lineal(p, 0.78, 1)) : mezcla(14, 36, lineal(p, 0, 0.2));
+      kyber = ciclo(CAMINAR, ahora);
+      kyberEspejo = vuelve;
+      yKyber = SUELO - 20;
+    } else if (s === 5 && animando) {
+      xKyber = 36;
+    }
+
     // Personajes: miden 16 × 20; Dilithium se refleja para mirar al centro
-    dibujar("kyber", 14, SUELO - 20 + vaiven);
+    dibujar(kyber, xKyber, yKyber, 1, kyberEspejo);
     dibujar("dilithium", 130, SUELO - 20 - vaiven, 1, true);
 
     // Llaves de Kyber (desde el paso 1)
+    let llaveEnCofre = null;
     if (s >= 1) {
       const aparece = s === 1 ? tramo(p, 0, 0.7) : 1;
       const yLlave = mezcla(SUELO - 26, SUELO - 40, aparece);
@@ -183,14 +206,13 @@ export function iniciar(raiz) {
       }
       dibujar("llavePublica", xPub, yPub, aparece);
       // Paso 5: la llave secreta va al cofre y se queda en la cerradura
-      let xSec = 24;
-      let ySec = yLlave;
+      // (se dibuja después del cofre, para que se vea delante)
       if (s === 5) {
-        const ida = tramo(p, 0.15, 0.45);
-        xSec = mezcla(24, 66, ida);
-        ySec = mezcla(yLlave, SUELO - 7, ida);
+        const ida = tramo(p, 0.22, 0.42);
+        llaveEnCofre = [mezcla(24, 57, ida), mezcla(yLlave, SUELO - 9, ida)];
+      } else {
+        dibujar("llaveSecreta", 24, yLlave, aparece);
       }
-      dibujar("llaveSecreta", xSec, ySec, aparece);
       if (s === 1 && animando) {
         destello(8, SUELO - 44, ahora);
         destello(30, SUELO - 43, ahora + 200);
@@ -202,7 +224,7 @@ export function iniciar(raiz) {
     if (s < 2) abierto = 1;
     else if (s === 2) abierto = 1 - tramo(p, 0.55, 0.85);
     else if (s < 5) abierto = 0;
-    else abierto = tramo(p, 0.45, 0.7);
+    else abierto = tramo(p, 0.42, 0.55);
     const xCofre = 58;
     const yCuerpo = SUELO - 7;
 
@@ -212,8 +234,8 @@ export function iniciar(raiz) {
       const baja = tramo(p, 0.2, 0.6);
       dibujar("gema", mezcla(28, 63, baja), mezcla(SUELO - 22, yCuerpo - 2, baja), sale);
     }
-    if (s === 5 && p > 0.6) {
-      const sube = tramo(p, 0.6, 1);
+    if (s === 5 && p > 0.5) {
+      const sube = tramo(p, 0.5, 0.75);
       dibujar("gema", 63, mezcla(yCuerpo - 2, SUELO - 30, sube));
       if (p > 0.8) dibujar("bien", 70, SUELO - 32);
       if (animando) destello(61, SUELO - 33, ahora);
@@ -225,6 +247,7 @@ export function iniciar(raiz) {
       ctx.fillRect(xCofre + 1, yCuerpo, 14, 1);
     }
     dibujar("tapa", xCofre, yCuerpo - 4 - Math.round(6 * abierto));
+    if (llaveEnCofre) dibujar("llaveSecreta", llaveEnCofre[0], llaveEnCofre[1]);
 
     // Pergamino y sello de Dilithium (desde el paso 3)
     if (s >= 3) {
@@ -265,7 +288,8 @@ export function iniciar(raiz) {
         alfa = 1 - tramo(p, 0, 0.35);
         xV = mezcla(94, 170, tramo(p, 0, 0.35));
       }
-      dibujar("villano", xV, yV + (animando ? vaiven : 0), alfa);
+      const villano = animando ? ciclo(FLOTAR, ahora, 180) : "villano";
+      dibujar(villano, xV, yV + (animando ? vaiven : 0), alfa);
       if (animando && alfa > 0) {
         // Parpadeo «cuántico» alrededor del villano
         ctx.fillStyle = PALETA.e;
