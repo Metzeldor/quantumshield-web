@@ -1,0 +1,495 @@
+/* QuantumShield: dirección «Lámina de cristalografía» */
+
+@font-face {
+  font-family: "Unbounded";
+  src: url("fonts/unbounded-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Unbounded";
+  src: url("fonts/unbounded-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+/* Cero sin barra para el texto normal: solo el dígito 0 sale de Public Sans.
+   Las demos usan Atkinson Hyperlegible tal cual, con su cero con barra. */
+@font-face {
+  font-family: "Cero";
+  src: url("fonts/public-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  unicode-range: U+0030;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cero";
+  src: url("fonts/public-sans-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  unicode-range: U+0030;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cero";
+  src: url("fonts/public-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  unicode-range: U+0030;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  src: url("fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* Minerales. Todo el texto cumple contraste AAA (7:1 o más). */
+  --lapis: #1E2B7A;
+  --cuarzo: #EEF0F6;
+  --grafito: #23263A;
+  --azufre: #F2D43D;
+  --cinabrio: #8F271F;        /* sobre cuarzo */
+  --cinabrio-claro: #FFB3A9;  /* sobre lapislázuli */
+  --calcita: #40476F;         /* texto secundario sobre cuarzo */
+  --calcita-claro: #C9CDE3;   /* texto secundario sobre lapislázuli */
+
+  /* Grises neutros, sin tinte, para claves, cápsulas y firmas */
+  --neutro-claro: #E6E6E6;    /* bytes sobre lapislázuli: 10:1 */
+  --neutro-oscuro: #3B3B3B;   /* bytes sobre cuarzo */
+  --neutro-linea: #9A9A9A;    /* bordes de celda sobre lapislázuli */
+  --neutro-linea-oscura: #6E6E6E; /* bordes de celda sobre cuarzo */
+
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-text: "Cero", "Atkinson Hyperlegible", "Verdana", system-ui, sans-serif;
+  --font-demo: "Atkinson Hyperlegible", "Verdana", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "Consolas", monospace;
+
+  /* Escala 1 : 1,333 sobre una base grande */
+  --step-0: 1.125rem;
+  --step-1: 1.5rem;
+  --step-2: 2rem;
+  --step-3: 2.666rem;
+  --step-4: clamp(2rem, 6.4vw, 4.2rem);
+
+  --measure: 65ch;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+}
+
+@media (min-width: 48rem) {
+  :root { --step-0: 1.25rem; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--grafito);
+  background: var(--cuarzo);
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  line-height: 1.12;
+  margin: 0 0 0.75em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--step-4); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3.6vw, var(--step-3)); font-weight: 500; letter-spacing: -0.01em; }
+
+p, li { max-width: var(--measure); }
+p { margin: 0 0 1em; }
+
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 0.08em; }
+a:hover { text-decoration-thickness: 0.16em; }
+
+/* Foco visible y consistente */
+:focus-visible {
+  outline: 3px solid var(--lapis);
+  outline-offset: 3px;
+}
+.plate--lapis :focus-visible { outline-color: var(--azufre); }
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 10;
+  padding: 0.75rem 1rem;
+  background: var(--azufre);
+  color: var(--lapis);
+  font-weight: 700;
+}
+.skip-link:focus { top: 1rem; }
+
+/* Láminas: la estructura se marca alternando fondos, sin tarjetas */
+.plate {
+  --content: 72rem;
+  padding-block: clamp(3.5rem, 9vw, 7rem);
+  /* Todas las láminas comparten el mismo borde izquierdo de contenido */
+  padding-inline: max(var(--gutter), calc((100% - var(--content)) / 2));
+}
+.plate--lapis {
+  background: var(--lapis);
+  color: var(--cuarzo);
+}
+.plate--cuarzo {
+  background: var(--cuarzo);
+  color: var(--grafito);
+}
+.plate--continued { padding-top: 0; }
+
+.nw { white-space: nowrap; }
+
+/* Portada */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: var(--gutter);
+  min-height: min(92vh, 52rem);
+  overflow: hidden;
+}
+.hero__text { position: relative; z-index: 1; max-width: 44rem; }
+.hero__brand {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-0);
+  color: var(--calcita-claro);
+  margin-bottom: 2rem;
+}
+.hero__lead {
+  font-size: clamp(1.2rem, 2vw, var(--step-1));
+  line-height: 1.5;
+  color: var(--cuarzo);
+  max-width: 34em;
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.hero__lattice {
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 36rem;
+  /* Los bordes de la red se desvanecen en vez de cortarse */
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent);
+}
+
+@media (max-width: 47.99rem) {
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  /* En el celular la red pasa detrás del texto, muy tenue */
+  .hero__lattice {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    opacity: 0.22;
+    z-index: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Botones: el único elemento con esquinas redondeadas */
+.button {
+  display: inline-block;
+  padding: 0.85rem 1.4rem;
+  border-radius: 6px;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.3;
+  border: 2px solid transparent;
+}
+.button--primary {
+  background: var(--azufre);
+  color: var(--lapis);
+}
+.button--primary:hover { background: #F7E07A; }
+.button--secondary {
+  background: transparent;
+  border-color: var(--cuarzo);
+  color: var(--cuarzo);
+}
+.plate--cuarzo .button--secondary {
+  border-color: var(--lapis);
+  color: var(--lapis);
+}
+.plate--cuarzo .button--secondary:hover { background: rgba(30, 43, 122, 0.08); }
+.button--secondary:hover { background: rgba(238, 240, 246, 0.12); }
+
+/* Secciones de algoritmo */
+.standard {
+  color: var(--calcita);
+  margin-top: -0.5em;
+  margin-bottom: 1.75em;
+}
+.plate--lapis .standard { color: var(--calcita-claro); }
+
+.steps {
+  list-style: none;
+  counter-reset: paso;
+  padding: 0;
+  margin: 0 0 1.5em;
+}
+.steps li {
+  counter-increment: paso;
+  position: relative;
+  padding-left: 3rem;
+  margin-bottom: 1.1em;
+}
+.steps li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: 0.05em;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.demo:empty { display: none; }
+
+/* Demos: las cifras usan Atkinson Hyperlegible con su cero con barra */
+button { font: inherit; }
+
+.plate--lapis {
+  --ink-soft: var(--calcita-claro);
+  --bytes-ink: var(--neutro-claro);
+  --bytes-line: var(--neutro-linea);
+}
+.plate--cuarzo {
+  --ink-soft: var(--calcita);
+  --bytes-ink: var(--neutro-oscuro);
+  --bytes-line: var(--neutro-linea-oscura);
+}
+
+.demo {
+  font-family: var(--font-demo);
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding-top: clamp(2rem, 5vw, 3rem);
+  border-top: 2px solid var(--ink-soft);
+}
+.demo h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-1);
+  line-height: 1.25;
+  margin: 0 0 0.6em;
+}
+.demo__notice { font-weight: 700; }
+
+.flow {
+  list-style: none;
+  counter-reset: paso;
+  padding: 0;
+  margin: 2rem 0 0;
+}
+.flow__step {
+  counter-increment: paso;
+  position: relative;
+  padding-left: 3.25rem;
+  padding-bottom: 2.25rem;
+  max-width: none;
+}
+/* Línea que une los pasos: es una secuencia */
+.flow__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(1.125rem - 1px);
+  top: 2.75rem;
+  bottom: 0.5rem;
+  width: 2px;
+  background: var(--ink-soft);
+  opacity: 0.5;
+}
+.flow__step::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.flow__actor {
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin: 0.2rem 0 0.75rem;
+}
+.flow__question { margin-bottom: 1rem; }
+.flow__hint,
+.flow__note {
+  color: var(--ink-soft);
+  margin: 0.75rem 0 0;
+}
+.flow__output {
+  margin-top: 1.5rem;
+  padding-left: 1.25rem;
+  border-left: 4px solid transparent;
+  max-width: 40rem;
+}
+/* Solo el resultado del último paso lleva la marca de azufre */
+.flow__output.is-new { border-left-color: var(--azufre); }
+.plate--cuarzo .flow__output.is-new { border-left-color: var(--lapis); }
+
+.button:disabled {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 2px dashed var(--ink-soft);
+  cursor: not-allowed;
+}
+button.button { cursor: pointer; }
+
+canvas.bytes {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.hex summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  width: fit-content;
+}
+.hex__text {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--bytes-ink);
+  max-height: 14rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  margin: 0.75rem 0 0;
+  padding-right: 0.5rem;
+}
+
+.compare { margin: 1rem 0 1.25rem; }
+.compare__row + .compare__row { margin-top: 1rem; }
+.compare__label {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+.compare__bytes {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 36rem;
+}
+@media (min-width: 40rem) {
+  .compare__bytes { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+}
+.byte {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  text-align: center;
+  padding: 0.2rem 0;
+  color: var(--bytes-ink);
+  border: 1px solid var(--bytes-line);
+}
+.byte.is-diff {
+  background: var(--cinabrio-claro);
+  border-color: var(--cinabrio-claro);
+  color: var(--lapis);
+  font-weight: 700;
+}
+
+/* Resultado: siempre ícono + texto, nunca solo color */
+.verdict {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+  color: var(--lapis);
+  max-width: 40rem;
+}
+.verdict--ok { background: var(--azufre); }
+.verdict--fail { background: var(--cinabrio-claro); }
+.verdict__icon {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Pie */
+.footer__title { font-size: var(--step-1); }
+.footer__links {
+  padding: 0;
+  margin: 0 0 2rem;
+  list-style: none;
+}
+.footer__links li { margin-bottom: 0.6em; }
+.footer__note { color: var(--calcita-claro); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

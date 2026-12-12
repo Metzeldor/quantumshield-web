@@ -1,0 +1,269 @@
+/* Prototipo v2: se carga encima de styles.css. Solo lo usa preview.html. */
+
+/* ---------- Red de fondo ----------
+   El canvas va por encima de los fondos de las láminas y por debajo del contenido,
+   así los puntos se ven en láminas oscuras y claras sin tapar nunca el texto. */
+.bg-lattice {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.v2 .plate > * {
+  position: relative;
+  z-index: 2;
+}
+.v2 .skip-link { z-index: 10; }
+
+/* ---------- Portada sin botones comerciales ---------- */
+.v2 .hero {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: min(88vh, 50rem);
+}
+.v2 .hero__text { max-width: 46rem; }
+
+.hero__hint {
+  color: var(--calcita-claro);
+  margin: 2rem 0 0;
+}
+.hint--touch { display: none; }
+@media (hover: none) {
+  .hint--mouse { display: none; }
+  .hint--touch { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__hint { display: none; }
+}
+
+.hero__index ol {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+}
+.hero__index li { max-width: none; }
+.hero__index a {
+  color: var(--cuarzo);
+  text-decoration-color: rgba(238, 240, 246, 0.45);
+}
+.hero__index a:hover { text-decoration-color: var(--azufre); }
+
+/* ---------- Aparición al hacer scroll ----------
+   Solo se oculta si <html> tiene la clase «motion» (JavaScript activo y sin movimiento reducido). */
+.motion .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.motion .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+/* Las tarjetas entran una detrás de otra dentro de su bloque */
+.motion .reveal .card {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.motion .reveal.is-visible .card {
+  opacity: 1;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+.motion .reveal.is-visible .card:nth-child(2) { transition-delay: 0.12s; }
+.motion .reveal.is-visible .card:nth-child(3) { transition-delay: 0.24s; }
+
+/* ---------- Tarjetas 3D ---------- */
+.cards {
+  list-style: none;
+  counter-reset: paso;
+  padding: 0;
+  margin: 2rem 0 2.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 60rem) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.card {
+  counter-increment: paso;
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+  padding: 3.75rem 1.5rem 1.6rem;
+  border-radius: 14px;
+  border: 1px solid;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.5s ease;
+  will-change: transform;
+}
+.card.is-tilting,
+.motion .reveal.is-visible .card.is-tilting {
+  transition: transform 0.08s linear, box-shadow 0.3s ease;
+  transition-delay: 0s;
+}
+.card::before {
+  content: counter(paso);
+  position: absolute;
+  left: 1.5rem;
+  top: 1.25rem;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+/* Luz que sigue al cursor, por detrás del texto */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.card.is-tilting::after { opacity: 1; }
+
+.plate--lapis .card {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(201, 205, 227, 0.35);
+  box-shadow: 0 18px 40px -24px rgba(5, 10, 40, 0.9);
+}
+.plate--lapis .card::after {
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.13), transparent 60%);
+}
+.plate--cuarzo .card {
+  background: #F8F9FC;
+  border-color: rgba(64, 71, 111, 0.28);
+  box-shadow: 0 18px 36px -22px rgba(30, 43, 122, 0.45);
+}
+.plate--cuarzo .card::after {
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(30, 43, 122, 0.07), transparent 60%);
+}
+.card.is-tilting { box-shadow: 0 26px 50px -24px rgba(5, 10, 40, 0.75); }
+
+/* ---------- Neumorfismo: un solo elemento, fuera de las demos ---------- */
+.neu {
+  margin: 2.5rem 0 0;
+  max-width: 46rem;
+  padding: 1.25rem;
+  border-radius: 22px;
+  background: var(--cuarzo);
+  box-shadow: 12px 12px 26px #CACDDA, -12px -12px 26px #FFFFFF;
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 40rem) {
+  .neu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.neu__well {
+  border-radius: 16px;
+  padding: 1.25rem 1.25rem 1rem;
+  box-shadow: inset 6px 6px 12px #D2D5E0, inset -6px -6px 12px #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.neu__lattice {
+  display: block;
+  width: 100%;
+  max-width: 13rem;
+  height: auto;
+  margin: 0 auto 0.75rem;
+}
+.neu__number {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3rem, 7vw, 4.5rem);
+  line-height: 1;
+  color: var(--lapis);
+  text-align: center;
+  margin: 0.75rem 0 1.25rem;
+}
+.neu__caption { margin: 0; font-size: 1rem; line-height: 1.5; }
+
+/* ---------- Microinteracciones de los botones ----------
+   Se levantan al pasar el cursor y se hunden al hacer clic, como una tecla. */
+.button {
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.button--primary { box-shadow: 0 4px 0 #A8901C; }
+.button--primary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #A8901C, 0 12px 20px -10px rgba(5, 10, 40, 0.6); }
+.button--primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #A8901C; }
+
+.plate--lapis .button--secondary { box-shadow: 0 4px 0 rgba(201, 205, 227, 0.35); }
+.plate--lapis .button--secondary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(201, 205, 227, 0.4); }
+.plate--lapis .button--secondary:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(201, 205, 227, 0.4); }
+.plate--cuarzo .button--secondary { box-shadow: 0 4px 0 rgba(30, 43, 122, 0.3); }
+.plate--cuarzo .button--secondary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(30, 43, 122, 0.35); }
+.plate--cuarzo .button--secondary:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(30, 43, 122, 0.35); }
+
+.button:disabled,
+.button:disabled:hover,
+.button:disabled:active {
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Demo de firma ---------- */
+#dsa-sig-canvas { max-width: 30rem; }
+.field__label {
+  display: block;
+  font-weight: 700;
+  margin: 1.5rem 0 0.5rem;
+}
+.field {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  font: inherit;
+  color: var(--grafito);
+  background: #FFFFFF;
+  border: 2px solid var(--calcita);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  resize: vertical;
+}
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.msg-compare { margin-bottom: 1.25rem; }
+.msg-view {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--bytes-line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.char-diff {
+  background: var(--cinabrio-claro);
+  color: var(--lapis);
+  font-weight: 700;
+  padding: 0 0.1em;
+  outline: 2px solid var(--cinabrio);
+}
+
+/* ---------- Movimiento reducido: todo quieto ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card.is-tilting,
+  .button,
+  .button:hover,
+  .button:active {
+    transition: none;
+    transform: none;
+  }
+  .card::after { display: none; }
+}
