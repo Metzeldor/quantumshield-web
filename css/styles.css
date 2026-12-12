@@ -143,7 +143,6 @@
   --diff-bg: var(--cinabrio-claro);
   --diff-ink: var(--lapis);
   --noise: var(--azufre);
-  --shadow-deep: rgba(5, 10, 40, 0.6);
   --shadow-tilt: rgba(5, 10, 40, 0.75);
 
   --toggle-bg: var(--cuarzo);
@@ -230,7 +229,6 @@
   --ok-ink: var(--obsidiana);
   --fail-ink: var(--obsidiana);
   --diff-ink: var(--obsidiana);
-  --shadow-deep: rgba(0, 0, 0, 0.6);
   --shadow-tilt: rgba(0, 0, 0, 0.7);
 
   --toggle-bg: var(--obsidiana);
@@ -782,13 +780,15 @@ canvas.bytes {
   position: relative;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
-.button--primary { box-shadow: 0 4px 0 var(--accent-depth); }
-.button--primary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--accent-depth), 0 12px 20px -10px var(--shadow-deep); }
-.button--primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-depth); }
+/* Gesto discreto: 2 px de canto, sube 1 px al pasar el cursor y se hunde al hacer clic.
+   La base del botón queda siempre a la misma altura. */
+.button--primary { box-shadow: 0 2px 0 var(--accent-depth); }
+.button--primary:hover { transform: translateY(-1px); box-shadow: 0 3px 0 var(--accent-depth); }
+.button--primary:active { transform: translateY(2px); box-shadow: 0 0 0 var(--accent-depth); }
 
-.button--secondary { box-shadow: 0 4px 0 var(--btn2-depth); }
-.button--secondary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--btn2-depth-hover); }
-.button--secondary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--btn2-depth-hover); }
+.button--secondary { box-shadow: 0 2px 0 var(--btn2-depth); }
+.button--secondary:hover { transform: translateY(-1px); box-shadow: 0 3px 0 var(--btn2-depth-hover); }
+.button--secondary:active { transform: translateY(2px); box-shadow: 0 0 0 var(--btn2-depth-hover); }
 
 .button:disabled,
 .button:disabled:hover,
