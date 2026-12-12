@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuantumShield: cifrado que resiste a las computadoras cuánticas</title>
+  <meta name="description" content="Cómo funcionan ML-KEM (FIPS 203) y ML-DSA (FIPS 204), los nuevos estándares de criptografía post-cuántica, con demos que corren en tu navegador.">
+  <meta name="theme-color" content="#1E2B7A">
+  <link rel="preload" href="css/fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="css/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    // Prepara la aparición al hacer scroll antes de pintar, para que no parpadee.
+    // Si js/main.js no llega a cargar, a los 2,5 s se muestra todo.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+      document.documentElement.classList.add("motion");
+      setTimeout(function () { if (!window.__revealReady) document.documentElement.classList.remove("motion"); }, 2500);
+    }
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "@noble/post-quantum/": "./js/vendor/noble-post-quantum/",
+        "@noble/hashes/": "./js/vendor/noble-hashes/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <canvas class="bg-lattice" id="bg" aria-hidden="true"></canvas>
+
+  <header class="plate plate--lapis hero">
+    <div class="hero__text">
+      <p class="hero__brand">QuantumShield</p>
+      <h1>Cifrado que resiste a las computadoras cuánticas</h1>
+      <p class="hero__lead">En 2024 se publicaron dos estándares nuevos para proteger internet cuando existan computadoras cuánticas capaces de romper el cifrado de hoy. Aquí puedes ver cómo funcionan y probarlos en tu navegador.</p>
+      <p class="hero__hint" aria-hidden="true">
+        <span class="hint--mouse">Mueve el cursor sobre la red.</span>
+        <span class="hint--touch">Toca la red.</span>
+      </p>
+      <nav class="hero__index" aria-label="Secciones">
+        <ol>
+          <li><a href="#por-que">Por qué hace falta algo nuevo</a></li>
+          <li><a href="#la-idea">Un punto escondido en una red</a></li>
+          <li><a href="#ml-kem">Intercambio de clave con ML-KEM</a></li>
+          <li><a href="#ml-dsa">Firma digital con ML-DSA</a></li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="plate plate--cuarzo" aria-labelledby="por-que">
+      <div class="reveal">
+        <h2 id="por-que">Por qué hace falta algo nuevo</h2>
+        <p>Cada vez que ves el candado en el navegador, tu equipo y el sitio web acuerdan una clave secreta y comprueban quién es quién. Hoy eso se hace casi siempre con RSA o con curvas elípticas. Su seguridad depende de problemas matemáticos que a una computadora normal le tomarían miles de años.</p>
+        <p>Una computadora cuántica lo bastante grande podría resolver esos problemas en horas, usando un método conocido desde 1994: el algoritmo de Shor. Esas máquinas todavía no existen, pero el riesgo ya empezó. Alguien puede guardar hoy tráfico cifrado y descifrarlo dentro de unos años, cuando tenga la máquina.</p>
+        <p>Por eso el NIST, el instituto de estándares de Estados Unidos, eligió tras ocho años de concurso público dos algoritmos que se apoyan en un problema distinto, uno que ni las computadoras cuánticas saben resolver rápido. Los publicó en agosto de 2024 como FIPS 203 y FIPS 204.</p>
+      </div>
+    </section>
+
+    <section class="plate plate--cuarzo plate--continued" aria-labelledby="la-idea">
+      <div class="reveal">
+        <h2 id="la-idea">La idea: un punto escondido en una red</h2>
+        <p>Imagina una red de puntos perfectamente ordenados, como los de la portada. Ahora toma uno de esos puntos y muévelo un poco al azar. A ese pequeño desplazamiento se le llama <em>ruido</em>.</p>
+        <p>Si te muestro el punto movido, en una hoja de papel es fácil adivinar de qué punto de la red salió: basta buscar el más cercano. Pero estos algoritmos no usan una red de dos dimensiones, sino de cientos. En <span class="nw">ML-KEM-768</span> son 768. Ahí encontrar el punto original se vuelve un problema tan difícil que ni una computadora cuántica tiene un atajo conocido.</p>
+        <p>Quien tiene la clave secreta conoce un camino corto a través de esa red, y para esa persona quitar el ruido es fácil. Para cualquier otra persona es como buscar una aguja en un pajar de 768 dimensiones.</p>
+        <figure class="neu">
+          <div class="neu__well">
+            <svg class="neu__lattice" viewBox="0 0 160 110" role="img" aria-labelledby="neu-2d">
+              <title id="neu-2d">Red de dos dimensiones: el punto movido está claramente junto a uno de los puntos de la red.</title>
+              <g fill="#40476F">
+                <circle cx="20" cy="18" r="3"/><circle cx="60" cy="18" r="3"/><circle cx="100" cy="18" r="3"/><circle cx="140" cy="18" r="3"/>
+                <circle cx="35" cy="55" r="3"/><circle cx="115" cy="55" r="3"/><circle cx="155" cy="55" r="3"/>
+                <circle cx="10" cy="92" r="3"/><circle cx="50" cy="92" r="3"/><circle cx="90" cy="92" r="3"/><circle cx="130" cy="92" r="3"/>
+              </g>
+              <circle cx="75" cy="55" r="9" fill="none" stroke="#1E2B7A" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <circle cx="84" cy="48" r="5" fill="#1E2B7A"/>
+            </svg>
+            <p class="neu__caption"><strong>En 2 dimensiones</strong> se ve a simple vista de qué punto salió.</p>
+          </div>
+          <div class="neu__well">
+            <p class="neu__number" aria-hidden="true">768</p>
+            <p class="neu__caption"><strong>En 768 dimensiones</strong> no hay atajo conocido, ni para una computadora cuántica.</p>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="plate plate--lapis" id="ml-kem" aria-labelledby="kem-titulo">
+      <div class="reveal">
+        <h2 id="kem-titulo">ML-KEM: acordar un secreto con alguien que nunca has visto</h2>
+        <p class="standard">Estándar FIPS 203, antes llamado Kyber</p>
+        <p>Antes de hablar en privado, dos equipos necesitan una clave que solo ellos conozcan. ML-KEM la acuerda en tres pasos:</p>
+        <ol class="cards">
+          <li class="card" data-tilt><strong>Generas tus claves.</strong> Una pública, que puedes enseñar a cualquiera, y una secreta, que nunca sale de tu equipo.</li>
+          <li class="card" data-tilt><strong>La otra parte prepara una cápsula.</strong> Con tu clave pública encierra un secreto aleatorio y te la envía. Quien intercepte la cápsula no puede abrirla.</li>
+          <li class="card" data-tilt><strong>Abres la cápsula con tu clave secreta.</strong> Ahora los dos tienen el mismo secreto de 32 bytes, y con él cifran el resto de la conversación.</li>
+        </ol>
+        <p>Los navegadores principales ya usan ML-KEM, combinado con el cifrado clásico, para proteger muchas de las páginas que visitas.</p>
+        <div class="demo" id="demo-kem" aria-labelledby="kem-demo-titulo">
+          <h3 id="kem-demo-titulo">Pruébalo: acuerda un secreto con el servidor</h3>
+          <p>Tú haces de navegador y esta página hace de servidor. Los dos lados se calculan aquí mismo, en tu equipo.</p>
+          <noscript><p class="demo__notice">Esta demo necesita JavaScript. Actívalo en tu navegador para probarla.</p></noscript>
+
+          <ol class="flow">
+            <li class="flow__step">
+              <p class="flow__actor">Tú</p>
+              <div class="flow__body">
+                <button type="button" class="button button--primary" id="kem-keygen">Generar mis claves</button>
+                <div class="flow__output" id="kem-out-keys" hidden>
+                  <p><strong>Tu clave pública</strong> mide <span id="kem-pk-len"></span> bytes. Puedes enseñarla a cualquiera: viaja por internet hasta el servidor.</p>
+                  <canvas class="bytes" id="kem-pk-canvas" role="img"></canvas>
+                  <details class="hex">
+                    <summary>Ver la clave pública en hexadecimal</summary>
+                    <p class="hex__text" id="kem-pk-hex"></p>
+                  </details>
+                  <p class="flow__note">Tu clave secreta mide <span id="kem-sk-len"></span> bytes. Se queda en tu equipo y no se muestra.</p>
+                </div>
+              </div>
+            </li>
+
+            <li class="flow__step">
+              <p class="flow__actor">Servidor</p>
+              <div class="flow__body">
+                <button type="button" class="button button--primary" id="kem-encap" disabled>Preparar la cápsula</button>
+                <p class="flow__hint" id="kem-encap-hint">Primero genera tus claves.</p>
+                <div class="flow__output" id="kem-out-capsule" hidden>
+                  <p>Con tu clave pública, el servidor eligió un secreto al azar y lo encerró en una <strong>cápsula</strong> de <span id="kem-ct-len"></span> bytes. La cápsula viaja por internet de vuelta hacia ti.</p>
+                  <canvas class="bytes" id="kem-ct-canvas" role="img"></canvas>
+                  <details class="hex">
+                    <summary>Ver la cápsula en hexadecimal</summary>
+                    <p class="hex__text" id="kem-ct-hex"></p>
+                  </details>
+                  <p class="flow__note">Quien intercepte la cápsula ve solo estos bytes. El secreto que lleva dentro no se puede leer.</p>
+                </div>
+              </div>
+            </li>
+
+            <li class="flow__step">
+              <p class="flow__actor">Tú</p>
+              <div class="flow__body">
+                <button type="button" class="button button--primary" id="kem-decap" disabled>Abrir la cápsula</button>
+                <p class="flow__hint" id="kem-decap-hint">Primero el servidor tiene que preparar la cápsula.</p>
+                <div class="flow__output" id="kem-out-shared" hidden>
+                  <p>Abriste la cápsula con tu clave secreta. Compara los dos secretos de 32 bytes:</p>
+                  <div class="compare" id="kem-compare"></div>
+                  <p class="verdict" id="kem-verdict"></p>
+                </div>
+              </div>
+            </li>
+
+            <li class="flow__step">
+              <p class="flow__actor">Intruso</p>
+              <div class="flow__body">
+                <p class="flow__question">¿Y si alguien intercepta la cápsula e intenta abrirla con otra clave?</p>
+                <button type="button" class="button button--secondary" id="kem-attack" disabled>Abrir la cápsula con otra clave</button>
+                <div class="flow__output" id="kem-out-attack" hidden>
+                  <div class="compare" id="kem-attack-compare"></div>
+                  <p class="verdict" id="kem-attack-verdict"></p>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <p class="sr-only" id="kem-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="plate plate--cuarzo" id="ml-dsa" aria-labelledby="dsa-titulo">
+      <div class="reveal">
+        <h2 id="dsa-titulo">ML-DSA: demostrar que un mensaje es tuyo y que nadie lo cambió</h2>
+        <p class="standard">Estándar FIPS 204, antes llamado Dilithium</p>
+        <p>Una firma digital cumple el papel de una firma en papel, pero es mucho más estricta. ML-DSA funciona así:</p>
+        <ol class="cards">
+          <li class="card" data-tilt><strong>Firmas el mensaje con tu clave secreta.</strong> El resultado es una firma de unos 3.300 bytes que solo tú pudiste producir.</li>
+          <li class="card" data-tilt><strong>Cualquiera la verifica con tu clave pública.</strong> Si la firma corresponde al mensaje, queda claro que lo escribiste tú.</li>
+          <li class="card" data-tilt><strong>Si alguien cambia el mensaje, aunque sea una letra, la firma deja de ser válida.</strong> No hay forma de ajustarla sin tu clave secreta.</li>
+        </ol>
+        <p>Así se comprueba que una actualización de software viene del fabricante, o que un documento no fue alterado por el camino.</p>
+        <div class="demo" id="demo-dsa" aria-labelledby="dsa-demo-titulo">
+          <h3 id="dsa-demo-titulo">Pruébalo: firma un mensaje y cambia una letra</h3>
+          <p>Escribe un mensaje o deja el de ejemplo. Fírmalo, verifica la firma y después cambia una sola letra.</p>
+          <noscript><p class="demo__notice">Esta demo necesita JavaScript. Actívalo en tu navegador para probarla.</p></noscript>
+
+          <label class="field__label" for="dsa-msg">Tu mensaje</label>
+          <textarea class="field" id="dsa-msg" rows="3" spellcheck="false">Transfiere 100 dólares a la cuenta de Ana el lunes.</textarea>
+
+          <ol class="flow">
+            <li class="flow__step">
+              <p class="flow__actor">Tú</p>
+              <div class="flow__body">
+                <button type="button" class="button button--primary" id="dsa-sign">Firmar mensaje</button>
+                <div class="flow__output" id="dsa-out-sig" hidden>
+                  <p>Tu <strong>firma</strong> mide <span id="dsa-sig-len"></span> bytes. Solo tu clave secreta pudo producirla.</p>
+                  <canvas class="bytes" id="dsa-sig-canvas" role="img"></canvas>
+                  <details class="hex">
+                    <summary>Ver la firma en hexadecimal</summary>
+                    <p class="hex__text" id="dsa-sig-hex"></p>
+                  </details>
+                  <p class="flow__note">Para verificarla hace falta tu clave pública, de <span id="dsa-pk-len"></span> bytes.</p>
+                </div>
+              </div>
+            </li>
+            <li class="flow__step">
+              <p class="flow__actor">Cualquiera</p>
+              <div class="flow__body">
+                <button type="button" class="button button--primary" id="dsa-verify" disabled>Verificar firma</button>
+                <div class="flow__output" id="dsa-out-check" hidden>
+                  <div class="msg-compare">
+                    <p class="compare__label">Mensaje firmado</p>
+                    <p class="msg-view" id="dsa-signed-view"></p>
+                    <p class="compare__label">Mensaje actual</p>
+                    <p class="msg-view" id="dsa-current-view"></p>
+                    <p class="flow__note" id="dsa-diff-note"></p>
+                  </div>
+                  <p class="verdict" id="dsa-verdict"></p>
+                </div>
+              </div>
+            </li>
+            <li class="flow__step">
+              <p class="flow__actor">Alguien por el camino</p>
+              <div class="flow__body">
+                <div class="button-row">
+                  <button type="button" class="button button--secondary" id="dsa-change" disabled>Cambiar una letra</button>
+                  <button type="button" class="button button--secondary" id="dsa-restore" disabled>Restaurar el mensaje</button>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <p class="sr-only" id="dsa-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="plate plate--lapis footer">
+    <div>
+      <h2 class="footer__title">Fuentes oficiales</h2>
+      <ul class="footer__links">
+        <li><a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203: ML-KEM, estándar de encapsulamiento de claves</a></li>
+        <li><a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204: ML-DSA, estándar de firma digital</a></li>
+        <li><a href="https://github.com/paulmillr/noble-post-quantum">@noble/post-quantum, la librería que usan las demos</a></li>
+      </ul>
+      <p class="footer__note">Proyecto educativo. Las claves que genera esta página son de demostración: no las uses para proteger información real. Todo se calcula en tu navegador y no se envía nada a ningún servidor.</p>
+    </div>
+  </footer>
+
+  <script src="js/lattice.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/demo-kem.js"></script>
+  <script type="module" src="js/demo-dsa.js"></script>
+</body>
+</html>

@@ -1,0 +1,721 @@
+/* QuantumShield: dirección «Lámina de cristalografía» */
+
+@font-face {
+  font-family: "Unbounded";
+  src: url("fonts/unbounded-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Unbounded";
+  src: url("fonts/unbounded-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+/* Cero sin barra para el texto normal: solo el dígito 0 sale de Public Sans.
+   Las demos usan Atkinson Hyperlegible tal cual, con su cero con barra. */
+@font-face {
+  font-family: "Cero";
+  src: url("fonts/public-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  unicode-range: U+0030;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cero";
+  src: url("fonts/public-sans-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  unicode-range: U+0030;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cero";
+  src: url("fonts/public-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  unicode-range: U+0030;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  src: url("fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* Minerales. Todo el texto cumple contraste AAA (7:1 o más). */
+  --lapis: #1E2B7A;
+  --cuarzo: #EEF0F6;
+  --grafito: #23263A;
+  --azufre: #F2D43D;
+  --cinabrio: #8F271F;        /* sobre cuarzo */
+  --cinabrio-claro: #FFB3A9;  /* sobre lapislázuli */
+  --calcita: #40476F;         /* texto secundario sobre cuarzo */
+  --calcita-claro: #C9CDE3;   /* texto secundario sobre lapislázuli */
+
+  /* Grises neutros, sin tinte, para claves, cápsulas y firmas */
+  --neutro-claro: #E6E6E6;    /* bytes sobre lapislázuli: 10:1 */
+  --neutro-oscuro: #3B3B3B;   /* bytes sobre cuarzo */
+  --neutro-linea: #9A9A9A;    /* bordes de celda sobre lapislázuli */
+  --neutro-linea-oscura: #6E6E6E; /* bordes de celda sobre cuarzo */
+
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-text: "Cero", "Atkinson Hyperlegible", "Verdana", system-ui, sans-serif;
+  --font-demo: "Atkinson Hyperlegible", "Verdana", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "Consolas", monospace;
+
+  /* Escala 1 : 1,333 sobre una base grande */
+  --step-0: 1.125rem;
+  --step-1: 1.5rem;
+  --step-2: 2rem;
+  --step-3: 2.666rem;
+  --step-4: clamp(2rem, 6.4vw, 4.2rem);
+
+  --measure: 65ch;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+}
+
+@media (min-width: 48rem) {
+  :root { --step-0: 1.25rem; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--grafito);
+  background: var(--cuarzo);
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  line-height: 1.12;
+  margin: 0 0 0.75em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--step-4); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3.6vw, var(--step-3)); font-weight: 500; letter-spacing: -0.01em; }
+
+p, li { max-width: var(--measure); }
+p { margin: 0 0 1em; }
+
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 0.08em; }
+a:hover { text-decoration-thickness: 0.16em; }
+
+/* Foco visible y consistente */
+:focus-visible {
+  outline: 3px solid var(--lapis);
+  outline-offset: 3px;
+}
+.plate--lapis :focus-visible { outline-color: var(--azufre); }
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 10;
+  padding: 0.75rem 1rem;
+  background: var(--azufre);
+  color: var(--lapis);
+  font-weight: 700;
+}
+.skip-link:focus { top: 1rem; }
+
+/* Láminas: la estructura se marca alternando fondos, sin tarjetas */
+.plate {
+  --content: 72rem;
+  padding-block: clamp(3.5rem, 9vw, 7rem);
+  /* Todas las láminas comparten el mismo borde izquierdo de contenido */
+  padding-inline: max(var(--gutter), calc((100% - var(--content)) / 2));
+}
+.plate--lapis {
+  background: var(--lapis);
+  color: var(--cuarzo);
+}
+.plate--cuarzo {
+  background: var(--cuarzo);
+  color: var(--grafito);
+}
+.plate--continued { padding-top: 0; }
+
+.nw { white-space: nowrap; }
+
+/* Portada */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: min(88vh, 50rem);
+}
+.hero__text { max-width: 46rem; }
+.hero__brand {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-0);
+  color: var(--calcita-claro);
+  margin-bottom: 2rem;
+}
+.hero__lead {
+  font-size: clamp(1.2rem, 2vw, var(--step-1));
+  line-height: 1.5;
+  color: var(--cuarzo);
+  max-width: 34em;
+}
+
+/* Botones */
+.button {
+  display: inline-block;
+  padding: 0.85rem 1.4rem;
+  border-radius: 6px;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.3;
+  border: 2px solid transparent;
+}
+.button--primary {
+  background: var(--azufre);
+  color: var(--lapis);
+}
+.button--primary:hover { background: #F7E07A; }
+.button--secondary {
+  background: transparent;
+  border-color: var(--cuarzo);
+  color: var(--cuarzo);
+}
+.plate--cuarzo .button--secondary {
+  border-color: var(--lapis);
+  color: var(--lapis);
+}
+.plate--cuarzo .button--secondary:hover { background: rgba(30, 43, 122, 0.08); }
+.button--secondary:hover { background: rgba(238, 240, 246, 0.12); }
+
+/* Secciones de algoritmo */
+.standard {
+  color: var(--calcita);
+  margin-top: -0.5em;
+  margin-bottom: 1.75em;
+}
+.plate--lapis .standard { color: var(--calcita-claro); }
+
+
+/* Demos: las cifras usan Atkinson Hyperlegible con su cero con barra */
+button { font: inherit; }
+
+.plate--lapis {
+  --ink-soft: var(--calcita-claro);
+  --bytes-ink: var(--neutro-claro);
+  --bytes-line: var(--neutro-linea);
+}
+.plate--cuarzo {
+  --ink-soft: var(--calcita);
+  --bytes-ink: var(--neutro-oscuro);
+  --bytes-line: var(--neutro-linea-oscura);
+}
+
+.demo {
+  font-family: var(--font-demo);
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding-top: clamp(2rem, 5vw, 3rem);
+  border-top: 2px solid var(--ink-soft);
+}
+.demo h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-1);
+  line-height: 1.25;
+  margin: 0 0 0.6em;
+}
+.demo__notice { font-weight: 700; }
+
+.flow {
+  list-style: none;
+  counter-reset: paso;
+  padding: 0;
+  margin: 2rem 0 0;
+}
+.flow__step {
+  counter-increment: paso;
+  position: relative;
+  padding-left: 3.25rem;
+  padding-bottom: 2.25rem;
+  max-width: none;
+}
+/* Línea que une los pasos: es una secuencia */
+.flow__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(1.125rem - 1px);
+  top: 2.75rem;
+  bottom: 0.5rem;
+  width: 2px;
+  background: var(--ink-soft);
+  opacity: 0.5;
+}
+.flow__step::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.flow__actor {
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin: 0.2rem 0 0.75rem;
+}
+.flow__question { margin-bottom: 1rem; }
+.flow__hint,
+.flow__note {
+  color: var(--ink-soft);
+  margin: 0.75rem 0 0;
+}
+.flow__output {
+  margin-top: 1.5rem;
+  padding-left: 1.25rem;
+  border-left: 4px solid transparent;
+  max-width: 40rem;
+}
+/* Solo el resultado del último paso lleva la marca de azufre */
+.flow__output.is-new { border-left-color: var(--azufre); }
+.plate--cuarzo .flow__output.is-new { border-left-color: var(--lapis); }
+
+.button:disabled {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 2px dashed var(--ink-soft);
+  cursor: not-allowed;
+}
+button.button { cursor: pointer; }
+
+canvas.bytes {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.hex summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  width: fit-content;
+}
+.hex__text {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--bytes-ink);
+  max-height: 14rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  margin: 0.75rem 0 0;
+  padding-right: 0.5rem;
+}
+
+.compare { margin: 1rem 0 1.25rem; }
+.compare__row + .compare__row { margin-top: 1rem; }
+.compare__label {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+.compare__bytes {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 36rem;
+}
+@media (min-width: 40rem) {
+  .compare__bytes { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+}
+.byte {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  text-align: center;
+  padding: 0.2rem 0;
+  color: var(--bytes-ink);
+  border: 1px solid var(--bytes-line);
+}
+.byte.is-diff {
+  background: var(--cinabrio-claro);
+  border-color: var(--cinabrio-claro);
+  color: var(--lapis);
+  font-weight: 700;
+}
+
+/* Resultado: siempre ícono + texto, nunca solo color */
+.verdict {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+  color: var(--lapis);
+  max-width: 40rem;
+}
+.verdict--ok { background: var(--azufre); }
+.verdict--fail { background: var(--cinabrio-claro); }
+.verdict__icon {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Pie */
+.footer__title { font-size: var(--step-1); }
+.footer__links {
+  padding: 0;
+  margin: 0 0 2rem;
+  list-style: none;
+}
+.footer__links li { margin-bottom: 0.6em; }
+.footer__note { color: var(--calcita-claro); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ======== Movimiento e interacción (versión 2) ======== */
+
+/* ---------- Red de fondo ----------
+   El canvas va por encima de los fondos de las láminas y por debajo del contenido,
+   así los puntos se ven en láminas oscuras y claras sin tapar nunca el texto. */
+.bg-lattice {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.plate > * {
+  position: relative;
+  z-index: 2;
+}
+.skip-link { z-index: 10; }
+
+/* ---------- Portada: indicación e índice ---------- */
+.hero__hint {
+  color: var(--calcita-claro);
+  margin: 2rem 0 0;
+}
+.hint--touch { display: none; }
+@media (hover: none) {
+  .hint--mouse { display: none; }
+  .hint--touch { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__hint { display: none; }
+}
+
+.hero__index ol {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+}
+.hero__index li { max-width: none; }
+.hero__index a {
+  color: var(--cuarzo);
+  text-decoration-color: rgba(238, 240, 246, 0.45);
+}
+.hero__index a:hover { text-decoration-color: var(--azufre); }
+
+/* ---------- Aparición al hacer scroll ----------
+   Solo se oculta si <html> tiene la clase «motion» (JavaScript activo y sin movimiento reducido). */
+.motion .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.motion .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+/* Las tarjetas entran una detrás de otra dentro de su bloque.
+   Las transiciones de entrada solo valen mientras dura la entrada (hasta .reveal-done);
+   después, cada tarjeta vuelve a sus transiciones propias de luz, sombra e inclinación. */
+.motion .reveal:not(.is-visible) .card {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.motion .reveal.is-visible:not(.reveal-done) .card {
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.motion .reveal.is-visible:not(.reveal-done) .card:nth-child(2) { transition-delay: 0.12s; }
+.motion .reveal.is-visible:not(.reveal-done) .card:nth-child(3) { transition-delay: 0.24s; }
+
+@media print {
+  .motion .reveal,
+  .motion .reveal .card {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- Tarjetas 3D ---------- */
+/* Intensidad del brillo del borde; registrada para poder animarla */
+@property --rim {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.cards {
+  list-style: none;
+  counter-reset: paso;
+  padding: 0;
+  margin: 2rem 0 2.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 60rem) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.card {
+  counter-increment: paso;
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+  padding: 3.75rem 1.5rem 1.6rem;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  --rim: 0;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.5s ease, --rim 0.3s ease;
+  will-change: transform;
+}
+.card.is-tilting {
+  transition: transform 0.08s linear, box-shadow 0.3s ease, --rim 0.3s ease;
+  transition-delay: 0s;
+}
+.card::before {
+  content: counter(paso);
+  position: absolute;
+  left: 1.5rem;
+  top: 1.25rem;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+/* Luz que sigue al cursor: brillo central por detrás del texto (::after)
+   y brillo fuerte en el borde, donde no hay texto (capa border-box del fondo).
+   Intensidades elegidas para que el texto siga en AAA bajo el punto más brillante. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.card.is-tilting::after { opacity: 1; }
+
+.card.is-tilting { --rim: 0.95; }
+
+.plate--lapis .card {
+  /* Relleno opaco (lapislázuli + 5 % de blanco) para que el brillo del borde no se vea por dentro */
+  background:
+    linear-gradient(#293581, #293581) padding-box,
+    radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, var(--rim)), transparent 42%) border-box,
+    linear-gradient(rgba(201, 205, 227, 0.35), rgba(201, 205, 227, 0.35)) border-box;
+  box-shadow: 0 18px 40px -24px rgba(5, 10, 40, 0.9);
+}
+.plate--lapis .card::after {
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.14), transparent 60%);
+}
+/* Bajo la luz el texto pasa a blanco puro: 7,25:1 en el punto más brillante */
+.plate--lapis .card.is-tilting { color: #FFFFFF; }
+
+.plate--cuarzo .card {
+  background:
+    linear-gradient(#F8F9FC, #F8F9FC) padding-box,
+    radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(30, 43, 122, var(--rim)), transparent 42%) border-box,
+    linear-gradient(rgba(64, 71, 111, 0.28), rgba(64, 71, 111, 0.28)) border-box;
+  box-shadow: 0 18px 36px -22px rgba(30, 43, 122, 0.45);
+}
+.plate--cuarzo .card::after {
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(30, 43, 122, 0.16), transparent 60%);
+}
+.card.is-tilting { box-shadow: 0 26px 50px -24px rgba(5, 10, 40, 0.75); }
+
+/* ---------- Neumorfismo: un solo elemento, fuera de las demos ---------- */
+.neu {
+  margin: 2.5rem 0 0;
+  max-width: 46rem;
+  padding: 1.25rem;
+  border-radius: 22px;
+  background: var(--cuarzo);
+  box-shadow: 12px 12px 26px #CACDDA, -12px -12px 26px #FFFFFF;
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 40rem) {
+  .neu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.neu__well {
+  border-radius: 16px;
+  padding: 1.25rem 1.25rem 1rem;
+  box-shadow: inset 6px 6px 12px #D2D5E0, inset -6px -6px 12px #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.neu__lattice {
+  display: block;
+  width: 100%;
+  max-width: 13rem;
+  height: auto;
+  margin: 0 auto 0.75rem;
+}
+.neu__number {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3rem, 7vw, 4.5rem);
+  line-height: 1;
+  color: var(--lapis);
+  text-align: center;
+  margin: 0.75rem 0 1.25rem;
+}
+.neu__caption { margin: 0; font-size: 1rem; line-height: 1.5; }
+
+/* ---------- Microinteracciones de los botones ----------
+   Se levantan al pasar el cursor y se hunden al hacer clic, como una tecla. */
+.button {
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.button--primary { box-shadow: 0 4px 0 #A8901C; }
+.button--primary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #A8901C, 0 12px 20px -10px rgba(5, 10, 40, 0.6); }
+.button--primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #A8901C; }
+
+.plate--lapis .button--secondary { box-shadow: 0 4px 0 rgba(201, 205, 227, 0.35); }
+.plate--lapis .button--secondary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(201, 205, 227, 0.4); }
+.plate--lapis .button--secondary:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(201, 205, 227, 0.4); }
+.plate--cuarzo .button--secondary { box-shadow: 0 4px 0 rgba(30, 43, 122, 0.3); }
+.plate--cuarzo .button--secondary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(30, 43, 122, 0.35); }
+.plate--cuarzo .button--secondary:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(30, 43, 122, 0.35); }
+
+.button:disabled,
+.button:disabled:hover,
+.button:disabled:active {
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Demo de firma ---------- */
+#dsa-sig-canvas { max-width: 30rem; }
+.field__label {
+  display: block;
+  font-weight: 700;
+  margin: 1.5rem 0 0.5rem;
+}
+.field {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  font: inherit;
+  color: var(--grafito);
+  background: #FFFFFF;
+  border: 2px solid var(--calcita);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  resize: vertical;
+}
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.msg-compare { margin-bottom: 1.25rem; }
+.msg-view {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--bytes-line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.char-diff {
+  background: var(--cinabrio-claro);
+  color: var(--lapis);
+  font-weight: 700;
+  padding: 0 0.1em;
+  outline: 2px solid var(--cinabrio);
+}
+
+/* ---------- Movimiento reducido: todo quieto ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card.is-tilting,
+  .button,
+  .button:hover,
+  .button:active {
+    transition: none;
+    transform: none;
+  }
+  .card::after { display: none; }
+}
