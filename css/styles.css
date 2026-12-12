@@ -842,6 +842,53 @@ canvas.bytes {
   outline: 2px solid var(--b-diff-outline);
 }
 
+/* ---------- Botón de tema ---------- */
+.theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--toggle-ink);
+  background: var(--toggle-bg);
+  border: 2px solid var(--toggle-line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.theme-toggle[hidden] { display: none; }
+/* En pantallas angostas el texto ocupa todo el ancho: el botón se queda en la portada
+   y se va con el scroll, para no tapar nunca el contenido */
+@media (max-width: 63.99rem) {
+  .theme-toggle { position: absolute; }
+}
+.theme-toggle:hover { border-width: 3px; padding: calc(0.5rem - 1px) calc(1rem - 1px); }
+/* Foco con doble anillo: se ve igual sobre láminas claras y oscuras */
+.theme-toggle:focus-visible {
+  outline: 3px solid transparent;
+  box-shadow: 0 0 0 3px var(--toggle-bg), 0 0 0 6px var(--toggle-ink);
+}
+.theme-toggle__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* El ícono anuncia el modo al que se pasa */
+:root[data-theme="dark"] .theme-toggle__icon--moon,
+:root:not([data-theme="dark"]) .theme-toggle__icon--sun { display: none; }
+@media print { .theme-toggle { display: none; } }
+
 /* ---------- Movimiento reducido: todo quieto ---------- */
 @media (prefers-reduced-motion: reduce) {
   .card,

@@ -40,6 +40,11 @@
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <button class="theme-toggle" id="theme-toggle" type="button" hidden>
+    <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+    <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+    <span class="theme-toggle__label">Modo diurno</span>
+  </button>
   <canvas class="bg-lattice" id="bg" aria-hidden="true"></canvas>
 
   <header class="plate plate--lapis hero">
@@ -259,6 +264,7 @@
     </div>
   </footer>
 
+  <script src="js/theme.js" defer></script>
   <script src="js/lattice.js" defer></script>
   <script type="module" src="js/main.js"></script>
   <script type="module" src="js/demo-kem.js"></script>
