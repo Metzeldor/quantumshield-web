@@ -299,7 +299,8 @@ a:hover { text-decoration-thickness: 0.16em; }
 /* Láminas: la estructura se marca alternando fondos, sin tarjetas */
 .plate {
   --content: 72rem;
-  padding-block: clamp(3.5rem, 9vw, 7rem);
+  /* Hasta 80 px arriba y abajo: ritmo de documento, no de folleto */
+  padding-block: clamp(3rem, 7vw, 5rem);
   /* Todas las láminas comparten el mismo borde izquierdo de contenido */
   padding-inline: max(var(--gutter), calc((100% - var(--content)) / 2));
 }
@@ -339,7 +340,12 @@ a:hover { text-decoration-thickness: 0.16em; }
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  min-height: min(88vh, 50rem);
+  /* Sin pantalla completa: la portada termina tras el índice y la primera sección asoma */
+  padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+}
+/* En pantallas angostas el botón de tema queda dentro de la portada: se reserva su alto */
+@media (max-width: 63.99rem) {
+  .hero { padding-top: 5.5rem; }
 }
 .hero__text { max-width: 46rem; }
 .hero__brand {
