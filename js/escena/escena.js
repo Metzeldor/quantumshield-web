@@ -43,6 +43,9 @@ const lineal = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 const tramo = (p, a, b) => facil(lineal(p, a, b));
 // Cuadro de un ciclo según el tiempo
 const ciclo = (cuadros, ahora, ms = CUADRO_MS) => cuadros[Math.floor(ahora / ms) % cuadros.length];
+// Lanzar el poder dentro del tramo [a, b]: primero el brazo al frente, luego en alto
+const lanza = (nombre, p, a, b) =>
+  p < a || p > b ? null : nombre + (p < a + (b - a) * 0.3 ? "Lanza1" : "Lanza2");
 const mezcla = (a, b, t) => Math.round(a + (b - a) * t);
 
 function el(tag, texto, clase) {
@@ -185,10 +188,26 @@ export function iniciar(raiz) {
     } else if (s === 5 && animando) {
       xKyber = 36;
     }
+    // Kyber lanza el poder al recibir las llaves, al cerrar el cofre y al enviar la llave secreta
+    const lanzaKyber = !animando
+      ? null
+      : s === 1
+        ? lanza("kyber", p, 0, 0.7)
+        : s === 2
+          ? lanza("kyber", p, 0, 0.4)
+          : s === 5
+            ? lanza("kyber", p, 0.2, 0.42)
+            : null;
+    if (lanzaKyber) kyber = lanzaKyber;
+    // Dilithium lanza el poder mientras cae el sello
+    const dilithium = (s === 3 && animando && lanza("dilithium", p, 0.3, 0.8)) || "dilithium";
 
     // Personajes: miden 16 × 20; Dilithium se refleja para mirar al centro
     dibujar(kyber, xKyber, yKyber, 1, kyberEspejo);
-    dibujar("dilithium", 130, SUELO - 20 - vaiven, 1, true);
+    dibujar(dilithium, 130, SUELO - 20 - vaiven, 1, true);
+    // El destello de la mano en alto parpadea
+    if (kyber === "kyberLanza2") destello(xKyber + 14, yKyber + 4, ahora);
+    if (dilithium === "dilithiumLanza2") destello(131, SUELO - 17 - vaiven, ahora);
 
     // Llaves de Kyber (desde el paso 1)
     let llaveEnCofre = null;
@@ -232,7 +251,7 @@ export function iniciar(raiz) {
     if (s === 2 && p < 0.7) {
       const sale = tramo(p, 0, 0.15);
       const baja = tramo(p, 0.2, 0.6);
-      dibujar("gema", mezcla(28, 63, baja), mezcla(SUELO - 22, yCuerpo - 2, baja), sale);
+      dibujar("gema", mezcla(26, 63, baja), mezcla(SUELO - 22, yCuerpo - 2, baja), sale);
     }
     if (s === 5 && p > 0.5) {
       const sube = tramo(p, 0.5, 0.75);
@@ -288,7 +307,8 @@ export function iniciar(raiz) {
         alfa = 1 - tramo(p, 0, 0.35);
         xV = mezcla(94, 170, tramo(p, 0, 0.35));
       }
-      const villano = animando ? ciclo(FLOTAR, ahora, 180) : "villano";
+      const lanzando = s === 4 && ((p > 0.28 && p < 0.5) || (p > 0.73 && p < 0.9));
+      const villano = !animando ? "villano" : lanzando ? "villanoLanza" : ciclo(FLOTAR, ahora, 180);
       dibujar(villano, xV, yV + (animando ? vaiven : 0), alfa);
       if (animando && alfa > 0) {
         // Parpadeo «cuántico» alrededor del villano
