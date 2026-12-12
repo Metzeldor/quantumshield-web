@@ -169,7 +169,7 @@
   --step-1: 1.5rem;
   --step-2: 2rem;
   --step-3: 2.666rem;
-  --step-4: clamp(2rem, 6.4vw, 4.2rem);
+  --step-4: clamp(2rem, 5.2vw, 3.4rem);   /* título principal: hasta 54 px */
 
   --measure: 65ch;
   --gutter: clamp(1.25rem, 5vw, 4rem);
@@ -264,13 +264,12 @@ body {
 }
 
 h1, h2 {
-  font-family: var(--font-display);
-  line-height: 1.12;
   margin: 0 0 0.75em;
   text-wrap: balance;
 }
-h1 { font-size: var(--step-4); font-weight: 700; letter-spacing: -0.02em; }
-h2 { font-size: clamp(1.5rem, 3.6vw, var(--step-3)); font-weight: 500; letter-spacing: -0.01em; }
+/* Unbounded solo en el título principal; el resto de los títulos, en la letra del texto */
+h1 { font-family: var(--font-display); font-size: var(--step-4); font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; }
+h2 { font-family: var(--font-text); font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; line-height: 1.2; }
 
 p, li { max-width: var(--measure); }
 p { margin: 0 0 1em; }
@@ -349,8 +348,7 @@ a:hover { text-decoration-thickness: 0.16em; }
 }
 .hero__text { max-width: 46rem; }
 .hero__brand {
-  font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 700;
   font-size: var(--step-0);
   color: var(--ink-soft);
   margin-bottom: 2rem;
@@ -403,8 +401,7 @@ button { font: inherit; }
   border-top: 2px solid var(--ink-soft);
 }
 .demo h3 {
-  font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 700;
   font-size: var(--step-1);
   line-height: 1.25;
   margin: 0 0 0.6em;
@@ -444,7 +441,6 @@ button { font: inherit; }
   height: 2.25rem;
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
   font-weight: 700;
   font-size: 1rem;
   border: 2px solid currentColor;
@@ -706,7 +702,6 @@ canvas.bytes {
   height: 2rem;
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
   font-weight: 700;
   font-size: 1rem;
   border: 2px solid currentColor;
@@ -774,7 +769,6 @@ canvas.bytes {
   margin: 0 auto 0.75rem;
 }
 .neu__number {
-  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(3rem, 7vw, 4.5rem);
   line-height: 1;
