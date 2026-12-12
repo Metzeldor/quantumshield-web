@@ -51,7 +51,7 @@ En el celular, o con la opción del sistema "reducir movimiento" activada, las d
 
 ## La animación interactiva
 
-Es una escena opcional al final de la página. Su código solo se descarga al pulsar el botón **Animación interactiva**. Los personajes son de este proyecto y están dibujados con código, píxel a píxel. Cada vez que pulsas **Siguiente paso**, se ejecuta de verdad la parte de la librería que corresponde:
+Es una escena opcional al final de la página. Su código solo se descarga al pulsar el botón **Animación interactiva**. Los personajes son de este proyecto y están dibujados con código, píxel a píxel, con una paleta de tres tonos por material. Tienen cuadros de animación para caminar y para lanzar su poder, que solo se usan durante la transición de cada paso; con la opción "reducir movimiento", cada paso se dibuja directamente en su estado final. Cada vez que pulsas **Siguiente paso**, se ejecuta de verdad la parte de la librería que corresponde:
 
 | Paso | Qué se ve | Qué se ejecuta |
 |---|---|---|
@@ -59,7 +59,7 @@ Es una escena opcional al final de la página. Su código solo se descarga al pu
 | 2 | Una gema baja al cofre y la llave dorada lo cierra | `ml_kem768.encapsulate(clavePública)`: secreto de 32 bytes y cápsula de 1088 |
 | 3 | Dilithium sella un pergamino | `ml_dsa65.keygen()`, `ml_dsa65.sign(…)` y `ml_dsa65.verify(…)`: firma de 3309 bytes, válida |
 | 4 | El villano cambia una letra y el sello se rompe; su rayo no abre el cofre | `ml_dsa65.verify(…)` con el mensaje alterado: no válida. `ml_kem768.decapsulate(…)` con la clave secreta del villano: secreto distinto |
-| 5 | La llave plateada abre el cofre y la gema sube | `ml_kem768.decapsulate(cápsula, claveSecreta)`: el secreto coincide |
+| 5 | Kyber camina hasta el cofre, la llave plateada lo abre y la gema sube | `ml_kem768.decapsulate(cápsula, claveSecreta)`: el secreto coincide |
 
 En internet, quien encapsula es la otra parte de la conexión. En la escena, Kyber hace los dos papeles para que la historia quepa en una pantalla.
 
